@@ -4,6 +4,10 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Index from "./pages/Index";
+import ModeSelection from "./pages/ModeSelection";
+import LocalLobby from "./pages/LocalLobby";
+import OnlineLobby from "./pages/OnlineLobby";
+import JoinGame from "./pages/JoinGame";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -16,6 +20,10 @@ const App = () => (
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<Index />} />
+          <Route path="/mode-selection" element={<ModeSelection />} />
+          <Route path="/local-lobby" element={<LocalLobby />} />
+          <Route path="/online-lobby" element={<OnlineLobby />} />
+          <Route path="/join" element={<JoinGame />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
