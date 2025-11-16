@@ -8,6 +8,8 @@ import ModeSelection from "./pages/ModeSelection";
 import LocalLobby from "./pages/LocalLobby";
 import OnlineLobby from "./pages/OnlineLobby";
 import JoinGame from "./pages/JoinGame";
+import RoleAssignment from "./pages/RoleAssignment";
+import GamePlay from "./pages/GamePlay";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -24,6 +26,8 @@ const App = () => (
           <Route path="/local-lobby" element={<LocalLobby />} />
           <Route path="/online-lobby" element={<OnlineLobby />} />
           <Route path="/join" element={<JoinGame />} />
+          <Route path="/role-assignment" element={<RoleAssignment />} />
+          <Route path="/gameplay" element={<GamePlay />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
