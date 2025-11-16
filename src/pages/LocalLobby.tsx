@@ -82,10 +82,12 @@ const LocalLobby = () => {
       return;
     }
 
-    // TODO: Navigate to role assignment
-    toast({
-      title: "¡Iniciando partida!",
-      description: "Preparando roles...",
+    navigate("/role-assignment", {
+      state: {
+        players,
+        impostorCount: parseInt(impostorCount),
+        category,
+      },
     });
   };
 
