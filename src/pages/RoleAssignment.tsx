@@ -1,204 +1,152 @@
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useNavigate, useLocation } from "react-router-dom";
-import { Eye, EyeOff, Users, ArrowRight } from "lucide-react";
+import { Eye, EyeOff, ArrowRight } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
-interface LocationState {
-  players: string[];
-  impostorCount: number;
-  category: string;
-}
+// 👉 Servicio único para obtener roles
+import { getOnlineRoles } from "@/services/roleService";
 
 interface PlayerRole {
+  id: string;
   name: string;
   role: "impostor" | "ciudadano";
   word?: string;
 }
 
-const WORDS_BY_CATEGORY: Record<string, string[]> = {
-  animales: ["Perro", "Gato", "León", "Elefante", "Jirafa", "Pingüino", "Delfín", "Águila"],
-  comida: ["Pizza", "Hamburguesa", "Sushi", "Tacos", "Paella", "Pasta", "Ensalada", "Helado"],
-  profesiones: ["Médico", "Profesor", "Ingeniero", "Chef", "Bombero", "Policía", "Artista", "Piloto"],
-  objetos: ["Mesa", "Silla", "Teléfono", "Computadora", "Libro", "Reloj", "Cámara", "Lámpara"],
-  lugares: ["Playa", "Montaña", "Ciudad", "Bosque", "Desierto", "Isla", "Museo", "Parque"],
-};
-
 const RoleAssignment = () => {
   const navigate = useNavigate();
-  const location = useLocation();
   const { toast } = useToast();
-  const state = location.state as LocationState;
+  const location = useLocation();
 
-  const [currentPlayerIndex, setCurrentPlayerIndex] = useState(0);
-  const [isRoleVisible, setIsRoleVisible] = useState(false);
-  const [playerRoles, setPlayerRoles] = useState<PlayerRole[]>([]);
-  const [allRolesRevealed, setAllRolesRevealed] = useState(false);
+  const { roomCode } = location.state || {};
 
+  const [players, setPlayers] = useState<PlayerRole[]>([]);
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [showRole, setShowRole] = useState(false);
+  const [finished, setFinished] = useState(false);
+
+  // ---------------------------------------------------
+  // 1. Cargar roles SIEMPRE desde backend
+  // ---------------------------------------------------
   useEffect(() => {
-    if (!state || !state.players || state.players.length < 4) {
-      toast({
-        title: "Error",
-        description: "No hay datos de la partida",
-        variant: "destructive",
-      });
-      navigate("/local-lobby");
+    if (!roomCode) {
+      navigate("/");
       return;
     }
 
-    // Asignar roles
-    const roles = assignRoles(state.players, state.impostorCount, state.category);
-    setPlayerRoles(roles);
-  }, [state, navigate, toast]);
+    const fetchRoles = async () => {
+      try {
+        const data = await getOnlineRoles(roomCode);
+        setPlayers(data.players);
+      } catch (err) {
+        toast({
+          title: "Error",
+          description: "No se pudieron cargar los roles",
+          variant: "destructive"
+        });
+        navigate("/");
+      }
+    };
 
-  const assignRoles = (players: string[], impostorCount: number, category: string): PlayerRole[] => {
-    // Seleccionar palabra aleatoria
-    let allWords: string[] = [];
-    if (category === "todas") {
-      allWords = Object.values(WORDS_BY_CATEGORY).flat();
+    fetchRoles();
+  }, [roomCode]);
+
+  const current = players[currentIndex];
+
+  const reveal = () => setShowRole(true);
+
+  const next = () => {
+    setShowRole(false);
+
+    if (currentIndex < players.length - 1) {
+      setCurrentIndex(currentIndex + 1);
     } else {
-      allWords = WORDS_BY_CATEGORY[category] || WORDS_BY_CATEGORY.animales;
-    }
-    const word = allWords[Math.floor(Math.random() * allWords.length)];
-
-    // Crear array de índices y mezclar
-    const indices = [...Array(players.length)].map((_, i) => i);
-    for (let i = indices.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [indices[i], indices[j]] = [indices[j], indices[i]];
-    }
-
-    // Asignar roles
-    return players.map((name, index) => ({
-      name,
-      role: indices.slice(0, impostorCount).includes(index) ? "impostor" : "ciudadano",
-      word: indices.slice(0, impostorCount).includes(index) ? undefined : word,
-    }));
-  };
-
-  const currentPlayer = playerRoles[currentPlayerIndex];
-
-  const handleShowRole = () => {
-    setIsRoleVisible(true);
-  };
-
-  const handleHideAndNext = () => {
-    setIsRoleVisible(false);
-    if (currentPlayerIndex < playerRoles.length - 1) {
-      setTimeout(() => {
-        setCurrentPlayerIndex(currentPlayerIndex + 1);
-      }, 300);
-    } else {
-      setAllRolesRevealed(true);
+      setFinished(true);
     }
   };
 
-  const handleStartGame = () => {
-    navigate("/gameplay", {
-      state: {
-        players: playerRoles,
-        category: state.category,
-      },
-    });
-  };
-
-  if (!currentPlayer && !allRolesRevealed) {
-    return null;
-  }
-
-  if (allRolesRevealed) {
+  // ---------------------------------------------------
+  // Cuando todos han visto su rol
+  // ---------------------------------------------------
+  if (finished) {
     return (
-      <div className="min-h-screen p-4 bg-gradient-to-br from-background via-background to-primary/5 flex items-center justify-center">
-        <Card className="p-8 max-w-md w-full space-y-6 text-center animate-in fade-in-50 duration-700">
-          <div className="w-20 h-20 rounded-full bg-primary/20 flex items-center justify-center mx-auto">
-            <Users className="w-10 h-10 text-primary" />
-          </div>
-          <div className="space-y-2">
-            <h1 className="text-3xl font-bold">¡Todos los roles asignados!</h1>
-            <p className="text-muted-foreground">
-              Es hora de comenzar el juego. ¡Buena suerte descubriendo al impostor!
-            </p>
-          </div>
-          <Button onClick={handleStartGame} size="lg" className="w-full h-14 text-lg font-bold">
-            <ArrowRight className="mr-2 h-5 w-5" />
-            Comenzar Juego
+      <div className="min-h-screen flex items-center justify-center p-4">
+        <Card className="p-8 space-y-6 text-center">
+          <h1 className="text-3xl font-bold">¡Roles asignados!</h1>
+          <p className="text-muted-foreground">
+            Ya podéis comenzar la partida
+          </p>
+
+          <Button
+            onClick={() =>
+              navigate("/gameplay", {
+                state: { roomCode }
+              })
+            }
+            className="w-full h-14 text-lg"
+          >
+            <ArrowRight className="mr-2" />
+            Comenzar partida
           </Button>
         </Card>
       </div>
     );
   }
 
+  if (!current) return null;
+
+  // ---------------------------------------------------
+  // Pantalla normal: revelar rol
+  // ---------------------------------------------------
   return (
-    <div className="min-h-screen p-4 bg-gradient-to-br from-background via-background to-primary/5 flex items-center justify-center">
-      <Card className="p-8 max-w-md w-full space-y-6 animate-in fade-in-50 duration-700">
-        {!isRoleVisible ? (
+    <div className="min-h-screen flex items-center justify-center p-4">
+      <Card className="p-8 max-w-md w-full space-y-6">
+
+        {!showRole ? (
           <>
-            <div className="text-center space-y-4">
-              <div className="w-20 h-20 rounded-full bg-primary/20 flex items-center justify-center mx-auto">
-                <Users className="w-10 h-10 text-primary" />
-              </div>
-              <div className="space-y-2">
-                <p className="text-sm text-muted-foreground">
-                  Jugador {currentPlayerIndex + 1} de {playerRoles.length}
-                </p>
-                <h1 className="text-3xl font-bold">Es el turno de</h1>
-                <p className="text-4xl font-bold text-primary">{currentPlayer.name}</p>
-              </div>
-              <p className="text-muted-foreground">
-                Asegúrate de que nadie más esté mirando la pantalla
+            <div className="text-center">
+              <p className="text-sm text-muted-foreground">
+                Jugador {currentIndex + 1} de {players.length}
               </p>
+              <h1 className="text-3xl font-bold mt-2">{current.name}</h1>
             </div>
-            <Button onClick={handleShowRole} size="lg" className="w-full h-14 text-lg font-bold">
-              <Eye className="mr-2 h-5 w-5" />
-              Ver Mi Rol
+
+            <Button onClick={reveal} className="w-full h-14 text-lg">
+              <Eye className="mr-2" />
+              Ver mi rol
             </Button>
           </>
         ) : (
           <>
-            <div className="text-center space-y-6">
-              <div className="space-y-2">
-                <p className="text-sm text-muted-foreground">Tu rol es</p>
-                <h1 className="text-4xl font-bold">
-                  {currentPlayer.role === "impostor" ? (
-                    <span className="text-destructive">IMPOSTOR</span>
-                  ) : (
-                    <span className="text-primary">CIUDADANO</span>
-                  )}
-                </h1>
-              </div>
-
-              <Card className="p-6 bg-muted/50">
-                {currentPlayer.role === "impostor" ? (
-                  <div className="space-y-2">
-                    <p className="text-sm text-muted-foreground">Tu misión</p>
-                    <p className="font-medium">
-                      Descubre la palabra secreta y haz creer que la conoces desde el principio.
-                      No levantes sospechas.
-                    </p>
-                  </div>
+            <div className="text-center space-y-4">
+              <h1 className="text-4xl font-bold">
+                {current.role === "impostor" ? (
+                  <span className="text-destructive">IMPOSTOR</span>
                 ) : (
-                  <div className="space-y-2">
-                    <p className="text-sm text-muted-foreground">La palabra secreta es</p>
-                    <p className="text-3xl font-bold text-primary">{currentPlayer.word}</p>
-                  </div>
+                  <span className="text-primary">CIUDADANO</span>
                 )}
-              </Card>
+              </h1>
 
-              <p className="text-sm text-muted-foreground">
-                Memoriza esta información y no la compartas con nadie
-              </p>
+              {current.role === "ciudadano" && (
+                <Card className="p-4 bg-muted/50">
+                  <p className="text-lg font-bold text-primary">
+                    Palabra: {current.word}
+                  </p>
+                </Card>
+              )}
             </div>
+
             <Button
-              onClick={handleHideAndNext}
-              size="lg"
+              onClick={next}
+              className="w-full h-14 text-lg"
               variant="secondary"
-              className="w-full h-14 text-lg font-bold"
             >
-              <EyeOff className="mr-2 h-5 w-5" />
-              {currentPlayerIndex < playerRoles.length - 1
-                ? `Ocultar y Pasar a ${playerRoles[currentPlayerIndex + 1].name}`
-                : "Ocultar y Finalizar"}
+              <EyeOff className="mr-2" />
+              {currentIndex < players.length - 1
+                ? `Siguiente jugador`
+                : "Finalizar"}
             </Button>
           </>
         )}
