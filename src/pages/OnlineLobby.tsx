@@ -24,14 +24,17 @@ export default function OnlineLobby() {
   const { toast } = useToast();
   const location = useLocation();
 
-  // -------------------------------
-  //   🔥 Recuperar datos seguros
-  // -------------------------------
   const navState = location.state || {};
 
+  // ----------------------------
+  // ESTADO SEGURO
+  // ----------------------------
   const [playerName, setPlayerName] = useState(
-    navState.playerName || localStorage.getItem("playerName") || null
+    navState.playerName || localStorage.getItem("playerName") || ""
   );
+
+  // Si el nombre NO está → mostrar formulario hasta introducirlo
+  const [askName, setAskName] = useState(!playerName);
 
   const [roomCode, setRoomCode] = useState<string | null>(
     navState.roomCode || localStorage.getItem("roomCode") || null
@@ -41,9 +44,6 @@ export default function OnlineLobby() {
     navState.playerId || localStorage.getItem("playerId") || null
   );
 
-  // -------------------------------
-  //   Variables UI
-  // -------------------------------
   const [room, setRoom] = useState<RoomData | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -54,10 +54,9 @@ export default function OnlineLobby() {
   const hasRun = useRef(false);
 
   // -------------------------------------------------------
-  // 1️⃣ Pedir nombre si NO existe
+  // 1️⃣ PANTALLA: INTRODUCIR NOMBRE (host)
   // -------------------------------------------------------
-  // 1️⃣ Pedir nombre si NO existe
-  if (!playerName) {
+  if (askName) {
     return (
       <div className="min-h-screen p-4 flex items-center justify-center">
         <Card className="p-6 w-full max-w-md space-y-4">
@@ -65,23 +64,17 @@ export default function OnlineLobby() {
 
           <Input
             placeholder="Tu nombre"
-            value={playerName ?? ""}
+            value={playerName}
             onChange={(e) => setPlayerName(e.target.value)}
             className="h-12 text-lg"
           />
 
           <Button
             className="w-full h-12"
-            disabled={!playerName}
+            disabled={!playerName.trim()}
             onClick={() => {
-              // 🔥 Guardamos el nombre del host SIEMPRE
-              localStorage.setItem("playerName", playerName!);
-
-              // Volvemos al lobby con state limpio
-              navigate("/online-lobby", {
-                replace: true,
-                state: { playerName },
-              });
+              localStorage.setItem("playerName", playerName.trim());
+              setAskName(false); // ❗ NO navega → simplemente continúa
             }}
           >
             Continuar
@@ -94,12 +87,10 @@ export default function OnlineLobby() {
   // -------------------------------------------------------
   // 2️⃣ Crear sala si NO existe
   // -------------------------------------------------------
-  // 2️⃣ Crear sala si NO existe
   useEffect(() => {
     if (hasRun.current) return;
     hasRun.current = true;
 
-    // Si ya existe → no crear otra
     if (roomCode) {
       setLoading(false);
       return;
@@ -109,19 +100,14 @@ export default function OnlineLobby() {
       try {
         setLoading(true);
 
-        // Crear sala
         const room = await createRoom();
         setRoomCode(room.code);
         localStorage.setItem("roomCode", room.code);
 
-        // Unirse como host
-        const join = await joinRoom(room.code, playerName!);
+        const join = await joinRoom(room.code, playerName);
         setPlayerId(join.playerId);
-
-        // 🔥 Guardar también playerId (MUY IMPORTANTE)
         localStorage.setItem("playerId", join.playerId);
-
-      } catch (err) {
+      } catch {
         toast({
           title: "Error",
           description: "No se pudo crear la sala",
@@ -155,7 +141,7 @@ export default function OnlineLobby() {
   }, []);
 
   // -------------------------------------------------------
-  // 4️⃣ Polling de sala
+  // 4️⃣ Polling sala
   // -------------------------------------------------------
   useEffect(() => {
     if (!roomCode) return;
@@ -165,15 +151,13 @@ export default function OnlineLobby() {
         const data = await getRoomData(roomCode);
         setRoom(data);
 
-        // 🔥 SI TU playerId AÚN NO EXISTE → LO GUARDAMOS DESDE BACKEND
         if (!playerId) {
-          const me = data.players.find(p => p.name === playerName);
+          const me = data.players.find((p) => p.name === playerName);
           if (me) {
             setPlayerId(me.id);
             localStorage.setItem("playerId", me.id);
           }
         }
-
       } catch {
         toast({
           title: "Error",
@@ -235,7 +219,6 @@ export default function OnlineLobby() {
       </Card>
 
       <div className="grid md:grid-cols-3 gap-6">
-
         {/* Jugadores */}
         <Card className="md:col-span-2 p-6 space-y-4">
           <h2 className="text-xl font-bold">Jugadores conectados</h2>
@@ -244,8 +227,7 @@ export default function OnlineLobby() {
             {room.players.map((p) => (
               <Card
                 key={p.id}
-                className={`p-4 ${p.id === room.hostId ? "border-primary border-2" : ""
-                  }`}
+                className={`p-4 ${p.id === room.hostId ? "border-primary border-2" : ""}`}
               >
                 {p.name}
                 {p.id === room.hostId && (
@@ -261,7 +243,6 @@ export default function OnlineLobby() {
           <Card className="p-6 space-y-4">
             <h2 className="text-xl font-bold">Configuración</h2>
 
-            {/* Impostores */}
             <div>
               <Label>Número de impostores</Label>
               <Select value={impostorCount} onValueChange={setImpostorCount}>
@@ -275,7 +256,6 @@ export default function OnlineLobby() {
               </Select>
             </div>
 
-            {/* Categoría */}
             <div>
               <Label>Categoría</Label>
               <Select value={category} onValueChange={setCategory}>
@@ -307,7 +287,6 @@ export default function OnlineLobby() {
               );
 
               navigate("/role-assignment", { state: result });
-
             } catch {
               toast({
                 title: "Error",
@@ -323,27 +302,20 @@ export default function OnlineLobby() {
           Esperando a que el host inicie…
         </p>
       )}
-      {/* 🔵 BOTÓN NUEVA PARTIDA */}
+
       <Button
         variant="destructive"
         className="w-full h-14 text-lg mt-4"
         onClick={() => {
-          // 🔥 1. Borrar todo lo relacionado con la sesión actual
           localStorage.removeItem("playerId");
           localStorage.removeItem("playerName");
           localStorage.removeItem("roomCode");
-
-          // 🔥 2. Volver al menú principal
           navigate("/");
-
-          // 🔥 3. Recargar para limpiar la memoria del componente
           setTimeout(() => window.location.reload(), 100);
         }}
       >
         Nueva Partida
       </Button>
-
-
     </div>
   );
 }
