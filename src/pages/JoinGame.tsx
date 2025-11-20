@@ -7,10 +7,10 @@ import { useNavigate } from "react-router-dom";
 import { ArrowLeft, LogIn } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
-// 👉 Importamos el servicio del backend
+// Backend
 import { joinRoom } from "@/services/roomService";
 
-const JoinGame = () => {
+export default function JoinGame() {
   const navigate = useNavigate();
   const { toast } = useToast();
 
@@ -31,28 +31,32 @@ const JoinGame = () => {
     setLoading(true);
 
     try {
-      // 1️⃣ Intentar unirse a la sala en el backend
+      // 🚀 Unirse al backend
       const result = await joinRoom(roomCode, playerName);
 
-      // result debería tener: { roomCode, playerId }
+      // 🔥 Guardamos en localStorage
+      localStorage.setItem("playerId", result.playerId);
+      localStorage.setItem("playerName", playerName);
+      localStorage.setItem("roomCode", roomCode);
+
       toast({
         title: "Unido correctamente",
         description: `Bienvenido a la sala ${roomCode}`,
       });
 
-      // 2️⃣ Navegar al lobby online
+      // Navegamos al lobby con los datos
       navigate("/online-lobby", {
         state: {
-          roomCode: roomCode,
+          roomCode,
           playerId: result.playerId,
-          playerName: playerName
+          playerName,
         },
       });
-
     } catch (error: any) {
       toast({
         title: "Error",
-        description: error?.response?.data?.error || "No se pudo unir a la sala",
+        description:
+          error?.response?.data?.error || "No se pudo unir a la sala",
         variant: "destructive",
       });
     }
@@ -63,14 +67,11 @@ const JoinGame = () => {
   return (
     <div className="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-background via-background to-secondary/5">
       <div className="w-full max-w-md space-y-8 animate-in fade-in-50 duration-700">
-
-        {/* Back Button */}
         <Button variant="ghost" onClick={() => navigate("/")}>
           <ArrowLeft className="mr-2 h-4 w-4" />
           Volver
         </Button>
 
-        {/* Title */}
         <div className="text-center space-y-2">
           <h1 className="text-4xl font-bold">Unirse a Partida</h1>
           <p className="text-muted-foreground text-lg">
@@ -78,11 +79,9 @@ const JoinGame = () => {
           </p>
         </div>
 
-        {/* Form */}
         <Card className="p-8 space-y-6 border-2">
           <div className="space-y-4">
-
-            {/* Player Name */}
+            {/* name */}
             <div className="space-y-2">
               <Label htmlFor="playerName">Tu nombre</Label>
               <Input
@@ -94,7 +93,7 @@ const JoinGame = () => {
               />
             </div>
 
-            {/* Room Code */}
+            {/* code */}
             <div className="space-y-2">
               <Label htmlFor="roomCode">Código de sala</Label>
               <Input
@@ -108,7 +107,6 @@ const JoinGame = () => {
             </div>
           </div>
 
-          {/* Join Button */}
           <Button
             onClick={handleJoin}
             disabled={loading}
@@ -122,6 +120,4 @@ const JoinGame = () => {
       </div>
     </div>
   );
-};
-
-export default JoinGame;
+}

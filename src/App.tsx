@@ -11,6 +11,8 @@ import JoinGame from "./pages/JoinGame";
 import RoleAssignment from "./pages/RoleAssignment";
 import GamePlay from "./pages/GamePlay";
 import NotFound from "./pages/NotFound";
+import RoundSetup from "./pages/RoundSetup";
+
 
 const queryClient = new QueryClient();
 
@@ -28,6 +30,8 @@ const App = () => (
           <Route path="/join" element={<JoinGame />} />
           <Route path="/role-assignment" element={<RoleAssignment />} />
           <Route path="/gameplay" element={<GamePlay />} />
+          <Route path="/round-setup" element={<RoundSetup />} />
+
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>

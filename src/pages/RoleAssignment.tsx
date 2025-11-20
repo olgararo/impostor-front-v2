@@ -1,3 +1,161 @@
+// import { useEffect, useState } from "react";
+// import { Button } from "@/components/ui/button";
+// import { Card } from "@/components/ui/card";
+// import { useNavigate, useLocation } from "react-router-dom";
+// import { Eye, EyeOff, ArrowRight } from "lucide-react";
+// import { useToast } from "@/hooks/use-toast";
+
+// // 👉 Servicio único para obtener roles
+// import { getOnlineRoles } from "@/services/roleService";
+
+// interface PlayerRole {
+//   id: string;
+//   name: string;
+//   role: "impostor" | "ciudadano";
+//   word?: string;
+// }
+
+// const RoleAssignment = () => {
+//   const navigate = useNavigate();
+//   const { toast } = useToast();
+//   const location = useLocation();
+
+//   const { roomCode } = location.state || {};
+
+//   const [players, setPlayers] = useState<PlayerRole[]>([]);
+//   const [currentIndex, setCurrentIndex] = useState(0);
+//   const [showRole, setShowRole] = useState(false);
+//   const [finished, setFinished] = useState(false);
+
+//   // ---------------------------------------------------
+//   // 1. Cargar roles SIEMPRE desde backend
+//   // ---------------------------------------------------
+//   useEffect(() => {
+//     if (!roomCode) {
+//       navigate("/");
+//       return;
+//     }
+
+//     const fetchRoles = async () => {
+//       try {
+//         const data = await getOnlineRoles(roomCode);
+//         setPlayers(data.players);
+//       } catch (err) {
+//         toast({
+//           title: "Error",
+//           description: "No se pudieron cargar los roles",
+//           variant: "destructive"
+//         });
+//         navigate("/");
+//       }
+//     };
+
+//     fetchRoles();
+//   }, [roomCode]);
+
+//   const current = players[currentIndex];
+
+//   const reveal = () => setShowRole(true);
+
+//   const next = () => {
+//     setShowRole(false);
+
+//     if (currentIndex < players.length - 1) {
+//       setCurrentIndex(currentIndex + 1);
+//     } else {
+//       setFinished(true);
+//     }
+//   };
+
+//   // ---------------------------------------------------
+//   // Cuando todos han visto su rol
+//   // ---------------------------------------------------
+//   if (finished) {
+//     return (
+//       <div className="min-h-screen flex items-center justify-center p-4">
+//         <Card className="p-8 space-y-6 text-center">
+//           <h1 className="text-3xl font-bold">¡Roles asignados!</h1>
+//           <p className="text-muted-foreground">
+//             Ya podéis comenzar la partida
+//           </p>
+
+//           <Button
+//             onClick={() =>
+//               navigate("/gameplay", {
+//                 state: { roomCode }
+//               })
+//             }
+//             className="w-full h-14 text-lg"
+//           >
+//             <ArrowRight className="mr-2" />
+//             Comenzar partida
+//           </Button>
+//         </Card>
+//       </div>
+//     );
+//   }
+
+//   if (!current) return null;
+
+//   // ---------------------------------------------------
+//   // Pantalla normal: revelar rol
+//   // ---------------------------------------------------
+//   return (
+//     <div className="min-h-screen flex items-center justify-center p-4">
+//       <Card className="p-8 max-w-md w-full space-y-6">
+
+//         {!showRole ? (
+//           <>
+//             <div className="text-center">
+//               <p className="text-sm text-muted-foreground">
+//                 Jugador {currentIndex + 1} de {players.length}
+//               </p>
+//               <h1 className="text-3xl font-bold mt-2">{current.name}</h1>
+//             </div>
+
+//             <Button onClick={reveal} className="w-full h-14 text-lg">
+//               <Eye className="mr-2" />
+//               Ver mi rol
+//             </Button>
+//           </>
+//         ) : (
+//           <>
+//             <div className="text-center space-y-4">
+//               <h1 className="text-4xl font-bold">
+//                 {current.role === "impostor" ? (
+//                   <span className="text-destructive">IMPOSTOR</span>
+//                 ) : (
+//                   <span className="text-primary">CIUDADANO</span>
+//                 )}
+//               </h1>
+
+//               {current.role === "ciudadano" && (
+//                 <Card className="p-4 bg-muted/50">
+//                   <p className="text-lg font-bold text-primary">
+//                     Palabra: {current.word}
+//                   </p>
+//                 </Card>
+//               )}
+//             </div>
+
+//             <Button
+//               onClick={next}
+//               className="w-full h-14 text-lg"
+//               variant="secondary"
+//             >
+//               <EyeOff className="mr-2" />
+//               {currentIndex < players.length - 1
+//                 ? `Siguiente jugador`
+//                 : "Finalizar"}
+//             </Button>
+//           </>
+//         )}
+//       </Card>
+//     </div>
+//   );
+// };
+
+// export default RoleAssignment;
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -5,7 +163,7 @@ import { useNavigate, useLocation } from "react-router-dom";
 import { Eye, EyeOff, ArrowRight } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
-// 👉 Servicio único para obtener roles
+// Backend
 import { getOnlineRoles } from "@/services/roleService";
 
 interface PlayerRole {
@@ -20,16 +178,16 @@ const RoleAssignment = () => {
   const { toast } = useToast();
   const location = useLocation();
 
-  const { roomCode } = location.state || {};
+  const { roomCode, playerId, mode } = location.state || {};
 
   const [players, setPlayers] = useState<PlayerRole[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [showRole, setShowRole] = useState(false);
   const [finished, setFinished] = useState(false);
 
-  // ---------------------------------------------------
-  // 1. Cargar roles SIEMPRE desde backend
-  // ---------------------------------------------------
+  // ---------------------------------------------
+  // Cargar roles desde backend
+  // ---------------------------------------------
   useEffect(() => {
     if (!roomCode) {
       navigate("/");
@@ -40,11 +198,11 @@ const RoleAssignment = () => {
       try {
         const data = await getOnlineRoles(roomCode);
         setPlayers(data.players);
-      } catch (err) {
+      } catch {
         toast({
           title: "Error",
           description: "No se pudieron cargar los roles",
-          variant: "destructive"
+          variant: "destructive",
         });
         navigate("/");
       }
@@ -53,42 +211,68 @@ const RoleAssignment = () => {
     fetchRoles();
   }, [roomCode]);
 
+  // ---------------------------------------------
+  // MODO ONLINE: cada jugador ve SOLO SU ROL
+  // ---------------------------------------------
+  if (mode === "online") {
+    const me = players.find((p) => p.id === playerId);
+
+    if (!me) return null;
+
+    return (
+      <div className="min-h-screen flex items-center justify-center p-4">
+        <Card className="p-8 space-y-6 text-center">
+          <h1 className="text-3xl font-bold">Tu rol</h1>
+
+          {!showRole ? (
+            <Button onClick={() => setShowRole(true)} className="w-full h-14 text-lg">
+              <Eye className="mr-2" />
+              Ver mi rol
+            </Button>
+          ) : (
+            <>
+              <h2 className="text-4xl font-bold">
+                {me.role === "impostor"
+                  ? "IMPOSTOR"
+                  : `CIUDADANO – palabra: ${me.word}`}
+              </h2>
+
+              <Button
+                onClick={() =>
+                  navigate("/gameplay", {
+                    state: { roomCode, playerId, mode: "online" },
+                  })
+                }
+                className="w-full h-14 text-lg"
+              >
+                Continuar
+              </Button>
+            </>
+          )}
+        </Card>
+      </div>
+    );
+  }
+
+  // ---------------------------------------------
+  // MODO “UN SOLO MÓVIL” → roles uno a uno
+  // ---------------------------------------------
   const current = players[currentIndex];
 
-  const reveal = () => setShowRole(true);
-
-  const next = () => {
-    setShowRole(false);
-
-    if (currentIndex < players.length - 1) {
-      setCurrentIndex(currentIndex + 1);
-    } else {
-      setFinished(true);
-    }
-  };
-
-  // ---------------------------------------------------
-  // Cuando todos han visto su rol
-  // ---------------------------------------------------
   if (finished) {
     return (
       <div className="min-h-screen flex items-center justify-center p-4">
         <Card className="p-8 space-y-6 text-center">
           <h1 className="text-3xl font-bold">¡Roles asignados!</h1>
-          <p className="text-muted-foreground">
-            Ya podéis comenzar la partida
-          </p>
 
           <Button
             onClick={() =>
-              navigate("/gameplay", {
-                state: { roomCode }
-              })
+              navigate("/gameplay", { state: { roomCode, mode: "single-device" } })
             }
             className="w-full h-14 text-lg"
           >
             <ArrowRight className="mr-2" />
-            Comenzar partida
+            Empezar partida
           </Button>
         </Card>
       </div>
@@ -97,9 +281,6 @@ const RoleAssignment = () => {
 
   if (!current) return null;
 
-  // ---------------------------------------------------
-  // Pantalla normal: revelar rol
-  // ---------------------------------------------------
   return (
     <div className="min-h-screen flex items-center justify-center p-4">
       <Card className="p-8 max-w-md w-full space-y-6">
@@ -110,43 +291,35 @@ const RoleAssignment = () => {
               <p className="text-sm text-muted-foreground">
                 Jugador {currentIndex + 1} de {players.length}
               </p>
-              <h1 className="text-3xl font-bold mt-2">{current.name}</h1>
+              <h1 className="text-3xl font-bold">{current.name}</h1>
             </div>
 
-            <Button onClick={reveal} className="w-full h-14 text-lg">
+            <Button onClick={() => setShowRole(true)} className="w-full h-14 text-lg">
               <Eye className="mr-2" />
               Ver mi rol
             </Button>
           </>
         ) : (
           <>
-            <div className="text-center space-y-4">
-              <h1 className="text-4xl font-bold">
-                {current.role === "impostor" ? (
-                  <span className="text-destructive">IMPOSTOR</span>
-                ) : (
-                  <span className="text-primary">CIUDADANO</span>
-                )}
-              </h1>
-
-              {current.role === "ciudadano" && (
-                <Card className="p-4 bg-muted/50">
-                  <p className="text-lg font-bold text-primary">
-                    Palabra: {current.word}
-                  </p>
-                </Card>
-              )}
-            </div>
+            <h1 className="text-4xl font-bold text-center">
+              {current.role === "impostor"
+                ? "IMPOSTOR"
+                : `CIUDADANO – palabra: ${current.word}`}
+            </h1>
 
             <Button
-              onClick={next}
+              onClick={() => {
+                setShowRole(false);
+                if (currentIndex < players.length - 1) {
+                  setCurrentIndex(currentIndex + 1);
+                } else {
+                  setFinished(true);
+                }
+              }}
               className="w-full h-14 text-lg"
               variant="secondary"
             >
-              <EyeOff className="mr-2" />
-              {currentIndex < players.length - 1
-                ? `Siguiente jugador`
-                : "Finalizar"}
+              {currentIndex < players.length - 1 ? "Siguiente jugador" : "Finalizar"}
             </Button>
           </>
         )}
