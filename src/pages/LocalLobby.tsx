@@ -148,7 +148,7 @@ const LocalLobby = () => {
 
           {/* Jugadores */}
           <Card className="md:col-span-2 p-6 space-y-6">
-            <h2 className="text-2xl font-bold">Jugadores ({players.length}/12)</h2>
+            <h2 className="text-2xl font-bold">Jugadores ({players.length})</h2>
 
             <div className="flex gap-2">
               <Input
@@ -203,6 +203,8 @@ const LocalLobby = () => {
                 <SelectContent>
                   <SelectItem value="1">1</SelectItem>
                   <SelectItem value="2">2</SelectItem>
+                  <SelectItem value="3">3</SelectItem>
+                  <SelectItem value="4">4</SelectItem>
                 </SelectContent>
               </Select>
             </div>

@@ -43,7 +43,7 @@ const Index = () => {
 
         {/* Footer */}
         <p className="text-center text-sm text-muted-foreground">
-          Juego de deducción social para 4-12 jugadores
+          Juego de deducción social para 4-20 jugadores
         </p>
       </div>
     </div>
