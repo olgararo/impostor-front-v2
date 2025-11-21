@@ -51,17 +51,21 @@
 // };
 
 // export default Index;
-
+import { useEffect} from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { useNavigate } from "react-router-dom";
+import { useNavigate} from "react-router-dom";
 import { Users, UserPlus } from "lucide-react";
-
-// Import the Firefly logo image
 import logo from "/logo4.png";
 
 const Index = () => {
   const navigate = useNavigate();
+ 
+  useEffect(() => {
+    localStorage.removeItem("roomCode");
+    localStorage.removeItem("playerId");
+    localStorage.removeItem("playerName");
+  }, []);
 
   return (
     <div className="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-background via-background to-primary/5">
