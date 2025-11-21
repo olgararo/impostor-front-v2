@@ -140,7 +140,7 @@ const LocalLobby = () => {
           <Button variant="ghost" onClick={() => navigate("/mode-selection")}>
             <ArrowLeft className="mr-2" /> Volver
           </Button>
-          <h1 className="text-3xl font-bold">Partida (un solo dispositivo)</h1>
+          <h1 className="text-3xl font-bold">Sala Local</h1>
           <div className="w-24" />
         </div>
 
