@@ -412,6 +412,7 @@ const GamePlay = () => {
       state: {
         roomCode,
         mode,
+        playerId,
         players,
       },
     })
