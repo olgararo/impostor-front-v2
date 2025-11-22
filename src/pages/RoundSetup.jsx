@@ -581,7 +581,7 @@ export default function RoundSetup() {
           className="w-full h-14 text-lg"
         >
           <Play className="mr-2" />
-          Empezar siguiente ronda
+          Siguiente ronda
         </Button>
         
         {/* Botón Nueva Partida */}
@@ -591,7 +591,7 @@ export default function RoundSetup() {
           className="w-full h-14 text-lg"
         >
           <RotateCcw className="mr-2 h-5 w-5" />
-          Nueva Partida (Reset Total)
+          Nueva Partida 
         </Button>
 
       </Card>
