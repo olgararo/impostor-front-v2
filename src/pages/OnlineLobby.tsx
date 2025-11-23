@@ -1043,7 +1043,7 @@ export default function OnlineLobby() {
   }
 
   const isHost = playerId === room.hostId;
-  const canStart = room.players.length >= 4;
+  const canStart = room.players.length >= 3;
 
   // -------------------------------------------------------
   // 8️⃣ UI del lobby
