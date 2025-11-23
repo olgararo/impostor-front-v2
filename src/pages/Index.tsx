@@ -9,7 +9,7 @@ import logo from "/logo4.png";
 const Index = () => {
   const navigate = useNavigate();
   // Deshabilitamos temporalmente el modo online aquí también
-  const isOnlineDisabled = true; 
+  // const isOnlineDisabled = true; 
  
   useEffect(() => {
     localStorage.removeItem("roomCode");
@@ -55,19 +55,19 @@ const Index = () => {
             size="lg"
             variant="outline"
             className="w-full h-16 text-lg font-semibold border-2 hover:bg-primary/10 transition-all duration-300"
-            disabled={isOnlineDisabled} // QUITAR CUANDO ONLINE DEJE DE ESTAR EN CONSTRUCCION
+            // disabled={isOnlineDisabled} // QUITAR CUANDO ONLINE DEJE DE ESTAR EN CONSTRUCCION
             onClick={() => navigate("/join")}
           >
             <UserPlus className="mr-2 h-6 w-6" />
             Unirse a Partida
           </Button>
 
-            {/* MENSAJE DE ESTADO SI ESTÁ DESHABILITADO */}
+            {/* MENSAJE DE ESTADO SI ESTÁ DESHABILITADO
               {isOnlineDisabled && (
                   <p className="text-center text-sm text-destructive font-medium">
                       El modo Online está temporalmente en proceso de construcción.
                   </p>
-              )}
+              )} */}
         </Card>
 
         {/* FOOTER */}
