@@ -7,7 +7,7 @@ const ModeSelection = () => {
     const navigate = useNavigate();
 
      // Deshabilitamos temporalmente el modo online, QUITAR CUANDO ESTE MODO ONLINE CONSTRUIDO
-    const isOnlineDisabled = true; 
+    // const isOnlineDisabled = true; 
 
     return (
         // Uses the global dark background
@@ -60,7 +60,7 @@ const ModeSelection = () => {
                             <Button 
                                 variant="secondary"
                                 className="w-full h-12 text-lg font-semibold shadow-lg shadow-secondary/30 hover:shadow-secondary/50" 
-                                disabled={isOnlineDisabled}// QUITAR CUANDO ESTE MODO ONLINE CONSTRUIDO
+                                // disabled={isOnlineDisabled}// QUITAR CUANDO ESTE MODO ONLINE CONSTRUIDO
                                 onClick={() => navigate("/online-lobby")}
                             >
                                 Iniciar Online

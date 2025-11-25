@@ -101,7 +101,7 @@ const LocalLobby = () => {
 
   // Iniciar partida (backend asigna roles y palabra)
   const startLocalGame = async () => {
-    if (players.length < 4) {
+    if (players.length < 3) {
       toast({
         title: "Error",
         description: "Mínimo 4 jugadores",
@@ -229,7 +229,7 @@ const LocalLobby = () => {
               onClick={startLocalGame}
               size="lg"
               className="w-full h-14 text-lg"
-              disabled={players.length < 4}
+              disabled={players.length < 3}
             >
               <Play className="mr-2" /> Empezar Partida
             </Button>
