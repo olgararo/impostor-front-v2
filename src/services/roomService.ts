@@ -10,5 +10,6 @@ export async function createRoom() {
 //Crear juego
 export async function joinRoom(code: string, name: string) {
   const res = await api.post("/rooms/join", { code, name });
-  return res.data;
+  // El back devuelve { player: { id, name } } y las pantallas usan playerId
+  return { ...res.data, playerId: res.data.player.id };
 }

@@ -12,6 +12,7 @@ interface PlayerRole {
   name: string;
   role: "impostor" | "ciudadano";
   word?: string;
+  isEliminated: boolean;
 }
 
 const RoleAssignment = () => {
@@ -40,7 +41,10 @@ const RoleAssignment = () => {
     const fetchRoles = async () => {
       try {
         const data = await getOnlineRoles(roomCode);
-        setPlayers(data.players);
+        // En un solo móvil, los eliminados ya no ven palabra
+        setPlayers(
+          mode === "online" ? data.players : data.players.filter((p: PlayerRole) => !p.isEliminated)
+        );
         // Si el backend nos devuelve quién empieza, lo guardamos
         if (data.startingPlayerId) {
           setStartingPlayerId(data.startingPlayerId);
@@ -58,7 +62,7 @@ const RoleAssignment = () => {
     };
 
     fetchRoles();
-  }, [roomCode, navigate, toast]);
+  }, [roomCode, mode, navigate, toast]);
 
   // Helper para obtener nombre del que empieza
   const getStartingPlayerName = () => {
@@ -83,6 +87,22 @@ const RoleAssignment = () => {
 
     if (!me) {
       return <div className="min-h-screen flex items-center justify-center">Esperando datos...</div>;
+    }
+
+    if (me.isEliminated) {
+      return (
+        <div className="min-h-screen flex items-center justify-center p-4">
+          <Card className="p-8 space-y-6 text-center max-w-md w-full">
+            <h1 className="text-3xl font-bold">Estás eliminado</h1>
+            <Button
+              onClick={() => navigate("/gameplay", { state: { roomCode, playerId: me.id, mode: "online" } })}
+              className="w-full h-14 text-lg"
+            >
+              Seguir la partida
+            </Button>
+          </Card>
+        </div>
+      );
     }
 
     return (
