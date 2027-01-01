@@ -111,10 +111,10 @@ export default function RoundSetup() {
   return (
     <div className="min-h-screen flex items-center justify-center p-4">
       <Card className="p-8 max-w-md w-full space-y-6 text-center">
-        <h1 className="text-3xl font-bold">Nueva Ronda</h1>
+        <h1 className="text-3xl font-bold">Nueva Partida</h1>
 
         <p className="text-muted-foreground">
-          Ajusta cómo queréis jugar la siguiente ronda
+          Ajusta cómo queréis jugar la siguiente partida
         </p>
 
         <div className="space-y-6 text-left">
@@ -162,7 +162,7 @@ export default function RoundSetup() {
           className="w-full h-14 text-lg"
         >
           <Play className="mr-2" />
-          Siguiente ronda
+          Empezar partida
         </Button>
         
         {/* Botón Nueva Partida */}
@@ -172,7 +172,7 @@ export default function RoundSetup() {
           className="w-full h-14 text-lg"
         >
           <RotateCcw className="mr-2 h-5 w-5" />
-          Nueva Partida 
+          Salir y crear otra sala
         </Button>
 
       </Card>
